@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🧠 AI思维类型测试 - 看看你适合做什么AI项目</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    /* Privacy Notice */
+    .privacy-banner {
+      background: rgba(255,255,255,0.95);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    .privacy-banner h3 {
+      color: #667eea;
+      font-size: 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .privacy-banner p {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.6;
+    }
+    .privacy-accept {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 20px;
+      font-size: 13px;
+      margin-top: 12px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* Screen */
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Welcome Card */
+    .welcome-card {
+      background: white;
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      margin-top: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .welcome-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+    }
+    .welcome-emoji {
+      font-size: 80px;
+      margin-bottom: 16px;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .welcome-title {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+    .welcome-desc {
+      color: #666;
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .welcome-stats {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .stat-item {
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 24px;
+      font-weight: 700;
+      color: #667eea;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: #999;
+    }
+    .start-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 16px 48px;
+      border-radius: 30px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+      transition: all 0.3s ease;
+    }
+    .start-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+    }
+
+    /* Question Card */
+    .question-card {
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      margin-top: 16px;
+    }
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .question-num {
+      color: #667eea;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .question-timer {
+      color: #999;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .timer-dot {
+      width: 8px;
+      height: 8px;
+      background: #667eea;
+      border-radius: 50%;
+      animation: pulse 1s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .progress-bar {
+      background: #f0f2ff;
+      height: 8px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+    .question-text {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a2e;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      background: #f8f9fa;
+      border: 2px solid #e9ecef;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-size: 15px;
+      line-height: 1.5;
+      text-align: left;
+    }
+    .option:hover {
+      border-color: #667eea;
+      background: #f0f2ff;
+      transform: translateX(4px);
+    }
+    .option.selected {
+      border-color: #667eea;
+      background: linear-gradient(135deg, rgba(102,126,234,0.12), rgba(118,75,162,0.12));
+    }
+    .option-letter {
+      width: 32px;
+      height: 32px;
+      background: #667eea;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      margin-right: 14px;
+      flex-shrink: 0;
+    }
+    .option.selected .option-letter {
+      background: #764ba2;
+    }
+    .question-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #f0f2ff;
+    }
+    .nav-btn {
+      background: #f0f2ff;
+      color: #667eea;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover {
+      background: #e4e7ff;
+    }
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    .next-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .next-btn:hover {
+      transform: translateX(2px);
+    }
+    .next-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Result Card */
+    .result-card {
+      background: white;
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      margin-top: 16px;
+    }
+    .result-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .result-emoji {
+      font-size: 70px;
+      margin-bottom: 12px;
+    }
+    .result-type {
+      font-size: 14px;
+      color: #667eea;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .result-name {
+      font-size: 28px;
+      font-weight: 800;
+      color: #1a1a2e;
+      margin-bottom: 16px;
+    }
+    .result-tags {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .result-tag {
+      background: #f0f2ff;
+      color: #667eea;
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .result-desc {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 16px;
+      font-size: 14px;
+      color: #666;
+      line-height: 1.8;
+      text-align: left;
+      margin-bottom: 24px;
+    }
+    .result-stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 24px;
+      padding: 16px;
+      background: #f8f9fa;
+      border-radius: 12px;
+    }
+    .result-stat {
+      text-align: center;
+    }
+    .result-stat-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: #667eea;
+    }
+    .result-stat-label {
+      font-size: 11px;
+      color: #999;
+    }
+    .share-section { margin-top: 24px; }
+    .share-title {
+      color: #666;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-share {
+      background: #07c160;
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-retest {
+      background: #f0f2ff;
+      color: #667eea;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 16px 32px;
+      border-radius: 12px;
+      font-size: 15px;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-content {
+      background: white;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 20px;
+      padding: 24px;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .modal-link {
+      background: #f8f9fa;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #666;
+      word-break: break-all;
+      margin-bottom: 14px;
+    }
+    .modal-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-close {
+      text-align: center;
+      padding: 12px;
+      color: #999;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: rgba(255,255,255,0.7);
+      font-size: 11px;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .welcome-title { font-size: 24px; }
+      .welcome-stats { gap: 16px; }
+      .stat-num { font-size: 20px; }
+      .question-text { font-size: 16px; }
+      .option { padding: 14px; font-size: 14px; }
+      .result-name { font-size: 24px; }
+      .btn-group { flex-direction: column; }
+      .btn-share, .btn-retest { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Privacy Notice -->
+    <div class="privacy-banner" id="privacyBanner">
+      <h3>🔒 隐私保护声明</h3>
+      <p>本测试完全匿名运行，不收集任何个人信息。我们仅统计整体数据（作答时间、题目选择分布等），用于改善测试体验。您的答案不会与任何可识别身份的信息关联。</p>
+      <button class="privacy-accept" onclick="acceptPrivacy()">我已知悉，继续测试</button>
+    </div>
+
+    <!-- Welcome Screen -->
+    <div class="screen active" id="welcomeScreen">
+      <div class="welcome-card">
+        <div class="welcome-emoji">🧠</div>
+        <h1 class="welcome-title">AI思维类型测试</h1>
+        <p class="welcome-desc">
+          15道趣味选择题<br>
+          测出你的AI思维类型<br>
+          找到最适合你的AI项目方向
+        </p>
+        <div class="welcome-stats">
+          <div class="stat-item">
+            <div class="stat-num" id="totalTests">0</div>
+            <div class="stat-label">已测人数</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">~3</div>
+            <div class="stat-label">分钟完成</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">5</div>
+            <div class="stat-label">种类型</div>
+          </div>
+        </div>
+        <button class="start-btn" id="startBtn">开始测试 →</button>
+      </div>
+    </div>
+
+    <!-- Question Screen -->
+    <div class="screen" id="questionScreen">
+      <div class="question-card">
+        <div class="question-header">
+          <span class="question-num" id="questionNum">第 1 题</span>
+          <span class="question-timer">
+            <span class="timer-dot"></span>
+            <span id="timerText">0秒</span>
+          </span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="question-nav">
+          <button class="nav-btn" id="prevBtn" onclick="prevQuestion()">
+            ← 上一题
+          </button>
+          <button class="next-btn" id="nextBtn" onclick="nextQuestion()" disabled>
+            下一题 →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div class="screen" id="resultScreen">
+      <div class="result-card">
+        <div class="result-badge">测试完成</div>
+        <div class="result-emoji" id="resultIcon">🎯</div>
+        <div class="result-type">你的AI思维类型</div>
+        <div class="result-name" id="resultName">加载中...</div>
+        <div class="result-tags" id="resultTags"></div>
+        <div class="result-desc" id="resultDesc"></div>
+        <div class="result-stats">
+          <div class="result-stat">
+            <div class="result-stat-num" id="resultTime">0</div>
+            <div class="result-stat-label">秒完成</div>
+          </div>
+          <div class="result-stat">
+            <div class="result-stat-num" id="resultScore">0</div>
+            <div class="result-stat-label">总得分</div>
+          </div>
+        </div>
+        <div class="share-section">
+          <div class="share-title">分享给朋友，看看他们是什么类型</div>
+          <div class="btn-group">
+            <button class="btn-share" onclick="showShareModal()">📱 分享好友</button>
+            <button class="btn-retest" onclick="retest()">重新测试</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      🧠 AI思维类型测试 · 完全匿名 · 数据仅供参考
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-overlay" id="shareModal">
+    <div class="modal-content">
+      <div class="modal-title">📱 分享给好友</div>
+      <div class="modal-link" id="shareLink">点击复制链接</div>
+      <button class="modal-btn" onclick="copyLink()">复制链接</button>
+      <div class="modal-close" onclick="closeShareModal()">关闭</div>
+    </div>
+  </div>
+
+  <script>
+    // ============ 数据配置 ============
+    var questions = [
+      { id: 1, text: '当你看到【苹果】这个词时，你首先想到的是：', options: [{ text: '水果，红的或绿的，吃起来脆甜', type: 'execution' }, { text: '牛顿在苹果树下发现了万有引力', type: 'logic' }, { text: '苹果公司，乔布斯，iPhone', type: 'strategy' }, { text: '苹果派、苹果汁、苹果酱', type: 'creation' }] },
+      { id: 2, text: '小张说：所有人工智能都会学习。小王说：我不是人工智能，所以我不会学习。小王的推理哪里出了问题？', options: [{ text: '前提本身就不对', type: 'logic' }, { text: '推理方向反了', type: 'logic' }, { text: '混淆了有些和所有', type: 'logic' }, { text: '把学习和人工智能混淆了', type: 'logic' }] },
+      { id: 3, text: '1, 1, 2, 3, 5, 8, 13,（？）下一个数字是什么？', options: [{ text: '18', type: 'logic' }, { text: '20', type: 'logic' }, { text: '21', type: 'logic' }, { text: '26', type: 'logic' }] },
+      { id: 4, text: '地上有红、蓝、黄三种颜色的球。如果让你用AI分类，你会：', options: [{ text: '按颜色分三类', type: 'execution' }, { text: '按大小分三类', type: 'execution' }, { text: '按重量分三类', type: 'execution' }, { text: '让AI自己学习分类标准', type: 'creation' }] },
+      { id: 5, text: '你的AI助手说：今天天气不错，要不要出去走走？你觉得：', options: [{ text: 'AI在关心我的心情', type: 'experience' }, { text: 'AI只是程序在执行对话策略', type: 'logic' }, { text: 'AI的回答很自然，像真人', type: 'experience' }, { text: 'AI这句话没什么意义', type: 'logic' }] },
+      { id: 6, text: '如果让你教一个AI认识勇敢，你会怎么教？', options: [{ text: '告诉AI：勇敢=面对危险不害怕+保护他人', type: 'logic' }, { text: '给AI看很多勇敢者的视频和图片', type: 'execution' }, { text: '给AI讲英雄故事让它自己总结', type: 'creation' }, { text: '让AI理解：勇敢是在恐惧中依然选择行动', type: 'strategy' }] },
+      { id: 7, text: '你面前有四条路：A海滩 B森林 C小镇 D山路。你会选哪条？', options: [{ text: 'A海滩 - 放松享受最重要', type: 'experience' }, { text: 'B森林 - 探索自然更有趣', type: 'creation' }, { text: 'C小镇 - 融入人群了解文化', type: 'strategy' }, { text: 'D山路 - 挑战自我攀登高峰', type: 'logic' }] },
+      { id: 8, text: '冰箱里的牛奶喝完了，AI应该怎么做？', options: [{ text: '自动下单购买新的牛奶', type: 'execution' }, { text: '提醒主人，由主人决定', type: 'experience' }, { text: '根据主人习惯判断要不要买', type: 'strategy' }, { text: '分析冰箱其他食物，给综合建议', type: 'creation' }] },
+      { id: 9, text: '你估计一下，这道题的字数大约是多少？', options: [{ text: '20字左右', type: 'logic' }, { text: '30字左右', type: 'logic' }, { text: '50字左右', type: 'logic' }, { text: '没注意，直接看选项了', type: 'creation' }] },
+      { id: 10, text: '你希望你的AI助手用什么方式跟你交流？', options: [{ text: '温柔女声，像邻家姐姐', type: 'experience' }, { text: '稳重大叔音，像专业人士', type: 'strategy' }, { text: '没有声音，打字就好', type: 'logic' }, { text: '声音可以根据场景自动变化', type: 'creation' }] },
+      { id: 11, text: '老板让AI写策划案，但没说预算、时间、规模。AI应该：', options: [{ text: '先问清楚关键信息再写', type: 'logic' }, { text: '假设合理场景直接写', type: 'execution' }, { text: '写一个万能模板', type: 'strategy' }, { text: '告诉老板这些信息是必需的', type: 'logic' }] },
+      { id: 12, text: '你刷短视频时AI猜你喜欢给你推送。AI可能基于：', options: [{ text: '你之前点赞过的类似视频', type: 'logic' }, { text: '现在热门流行的视频', type: 'execution' }, { text: '和你相似的人都在看的视频', type: 'strategy' }, { text: '以上都有，AI自己也说不清权重', type: 'creation' }] },
+      { id: 13, text: 'AI理解古诗中床字，AI会怎么理解？', options: [{ text: '按字面理解为睡床', type: 'logic' }, { text: '理解为井栏', type: 'strategy' }, { text: '理解为一个多义词，根据语境判断', type: 'creation' }, { text: 'AI可能会困惑', type: 'experience' }] },
+      { id: 14, text: '做一个AI简历筛选系统，你最关注什么？', options: [{ text: '速度快，能处理海量简历', type: 'execution' }, { text: '标准精准，理解职位需求', type: 'logic' }, { text: '结果公平，不能有偏见', type: 'experience' }, { text: '过程透明，能解释为什么选这个', type: 'strategy' }] },
+      { id: 15, text: '你觉得AI在10年后最可能改变哪个领域？', options: [{ text: '医疗健康 - AI辅助诊断救命', type: 'strategy' }, { text: '教育 - AI让每个人有私人老师', type: 'experience' }, { text: '艺术创作 - AI画出你心里想的画', type: 'creation' }, { text: '工作自动化 - AI完成繁琐工作', type: 'execution' }] }
+    ];
+
+    var resultTypes = {
+      logic: { name: '逻辑工程师型', icon: '⚙️', tags: ['算法开发', 'Prompt工程', 'AI安全'], desc: '你是一个追求逻辑严密、讨厌漏洞的人。你适合做AI底层技术研发、Prompt模型优化、AI安全对齐等工作。你的强迫症般的严谨是AI领域最稀缺的品质。' },
+      creation: { name: '创意炼金师型', icon: '🎨', tags: ['AIGC应用', '多模态创作', 'AI艺术'], desc: '你脑洞大、爱发散、讨厌套路。你适合做AIGC应用工具、AI艺术设计、虚拟人IP孵化等工作。你能挖掘AI的意外能力，创造新玩法。' },
+      execution: { name: '效率执行官型', icon: '⚡', tags: ['AI Agent', '工作流自动化', 'RPA'], desc: '你行动快、追求结果、讨厌废话。你适合做AI Agent开发、工作流自动化、RPA机器人等工作。你能把AI能力快速落地成产品。' },
+      strategy: { name: '全局战略机型', icon: '🔮', tags: ['AI产品设计', '数据分析', '架构师'], desc: '你爱分析、看全局、抓本质。你适合做AI产品经理、数据分析、商业智能架构师等工作。你能设计复杂的AI系统并找到商业价值。' },
+      experience: { name: '体验艺术家型', icon: '💝', tags: ['对话AI', '情感计算', '交互设计'], desc: '你重感受、追求温度、在乎细节。你适合做对话AI系统、情感陪伴机器人、AI交互界面设计等工作。你能让AI变得有温度。' }
+    };
+
+    // ============ 状态 ============
+    var currentQuestion = 0;
+    var answers = [];
+    var questionTimes = [];
+    var startTime = null;
+    var questionStartTime = null;
+    var timerInterval = null;
+    var totalTests = 0;
+
+    // ============ DOM ============
+    var privacyBanner = document.getElementById('privacyBanner');
+    var welcomeScreen = document.getElementById('welcomeScreen');
+    var questionScreen = document.getElementById('questionScreen');
+    var resultScreen = document.getElementById('resultScreen');
+    var progressFill = document.getElementById('progressFill');
+    var questionNum = document.getElementById('questionNum');
+    var questionText = document.getElementById('questionText');
+    var optionsContainer = document.getElementById('optionsContainer');
+    var timerText = document.getElementById('timerText');
+    var prevBtn = document.getElementById('prevBtn');
+    var nextBtn = document.getElementById('nextBtn');
+    var toast = document.getElementById('toast');
+    var shareModal = document.getElementById('shareModal');
+    var shareLink = document.getElementById('shareLink');
+
+    // ============ 初始化 ============
+    function init() {
+      loadTotalTests();
+      document.getElementById('startBtn').addEventListener('click', startTest);
+    }
+
+    function loadTotalTests() {
+      var data = localStorage.getItem('ai_test_stats');
+      if (data) {
+        var stats = JSON.parse(data);
+        totalTests = stats.totalTests || 0;
+        document.getElementById('totalTests').textContent = totalTests;
+      }
+    }
+
+    function acceptPrivacy() {
+      privacyBanner.style.display = 'none';
+    }
+
+    // ============ 测试流程 ============
+    function startTest() {
+      currentQuestion = 0;
+      answers = new Array(questions.length).fill(null);
+      questionTimes = new Array(questions.length).fill(0);
+      startTime = Date.now();
+      questionStartTime = Date.now();
+
+      welcomeScreen.classList.remove('active');
+      questionScreen.classList.add('active');
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(function() {
+        var elapsed = Math.floor((Date.now() - questionStartTime) / 1000);
+        timerText.textContent = elapsed + '秒';
+      }, 1000);
+    }
+
+    function showQuestion() {
+      var q = questions[currentQuestion];
+      var progress = (currentQuestion / questions.length) * 100;
+      progressFill.style.width = progress + '%';
+      questionNum.textContent = '第 ' + (currentQuestion + 1) + ' / ' + questions.length + ' 题';
+      questionText.textContent = q.text;
+
+      // Options
+      optionsContainer.innerHTML = '';
+      var letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach(function(opt, i) {
+        var btn = document.createElement('div');
+        btn.className = 'option' + (answers[currentQuestion] === i ? ' selected' : '');
+        btn.innerHTML = '<span class="option-letter">' + letters[i] + '</span>' + opt.text;
+        btn.addEventListener('click', function() { selectOption(i); });
+        optionsContainer.appendChild(btn);
+      });
+
+      // Navigation
+      prevBtn.disabled = currentQuestion === 0;
+      updateNextButton();
+
+      // Reset timer for this question
+      questionStartTime = Date.now();
+    }
+
+    function selectOption(index) {
+      // Record time spent on previous question
+      if (answers[currentQuestion] !== null) {
+        questionTimes[currentQuestion] += Math.floor((Date.now() - questionStartTime) / 1000);
+      }
+
+      answers[currentQuestion] = index;
+
+      // Update UI
+      var options = document.querySelectorAll('.option');
+      options.forEach(function(el, i) {
+        el.classList.toggle('selected', i === index);
+      });
+
+      updateNextButton();
+
+      // Auto advance after short delay
+      setTimeout(function() {
+        if (currentQuestion < questions.length - 1) {
+          nextQuestion();
+        } else {
+          submitTest();
+        }
+      }, 400);
+    }
+
+    function updateNextButton() {
+      nextBtn.disabled = answers[currentQuestion] === null;
+      nextBtn.textContent = currentQuestion === questions.length - 1 ? '提交答案 →' : '下一题 →';
+    }
+
+    function prevQuestion() {
+      if (currentQuestion > 0) {
+        // Save current question time
+        questionTimes[currentQuestion] += Math.floor((Date.now() - questionStartTime) / 1000);
+
+        currentQuestion--;
+        questionStartTime = Date.now();
+        showQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (answers[currentQuestion] === null) return;
+
+      // Save current question time
+      questionTimes[currentQuestion] += Math.floor((Date.now() - questionStartTime) / 1000);
+
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        questionStartTime = Date.now();
+        showQuestion();
+      } else {
+        submitTest();
+      }
+    }
+
+    function submitTest() {
+      if (timerInterval) clearInterval(timerInterval);
+      questionScreen.classList.remove('active');
+      resultScreen.classList.add('active');
+
+      // Calculate result
+      var counts = { logic: 0, creation: 0, execution: 0, strategy: 0, experience: 0 };
+      answers.forEach(function(typeIndex) {
+        if (typeIndex !== null) {
+          var type = questions[currentQuestion].options[typeIndex].type;
+          counts[type]++;
+        }
+      });
+
+      var maxType = 'logic';
+      var maxCount = 0;
+      for (var type in counts) {
+        if (counts[type] > maxCount) {
+          maxCount = counts[type];
+          maxType = type;
+        }
+      }
+
+      var result = resultTypes[maxType];
+      var totalTime = Math.floor((Date.now() - startTime) / 1000);
+
+      // UI
+      document.getElementById('resultIcon').textContent = result.icon;
+      document.getElementById('resultName').textContent = result.name;
+      document.getElementById('resultTime').textContent = totalTime;
+      document.getElementById('resultScore').textContent = maxCount * 10;
+
+      var tagsHtml = '';
+      result.tags.forEach(function(tag) {
+        tagsHtml += '<span class="result-tag">' + tag + '</span>';
+      });
+      document.getElementById('resultTags').innerHTML = tagsHtml;
+      document.getElementById('resultDesc').textContent = result.desc;
+
+      // Share link
+      var baseUrl = window.location.origin + window.location.pathname;
+      shareLink.textContent = baseUrl + '?r=' + maxType;
+
+      // Save stats (anonymized)
+      saveAnonymizedStats(maxType, totalTime, counts);
+    }
+
+    function saveAnonymizedStats(resultType, totalTime, typeCounts) {
+      var data = localStorage.getItem('ai_test_stats');
+      var stats = data ? JSON.parse(data) : {
+        totalTests: 0,
+        typeDistribution: { logic: 0, creation: 0, execution: 0, strategy: 0, experience: 0 },
+        avgTime: 0,
+        totalTimeSum: 0,
+        questionStats: [],
+        lastUpdated: null
+      };
+
+      stats.totalTests++;
+      stats.typeDistribution[resultType]++;
+      stats.totalTimeSum += totalTime;
+      stats.avgTime = Math.floor(stats.totalTimeSum / stats.totalTests);
+      stats.lastUpdated = new Date().toISOString();
+
+      // Per-question stats (aggregate only)
+      if (!stats.questionStats || stats.questionStats.length === 0) {
+        stats.questionStats = questions.map(function(q, i) {
+          return { questionId: q.id, avgTime: 0, totalTime: 0, count: 0, optionDistribution: [0,0,0,0] };
+        });
+      }
+
+      // Update question-level stats (aggregate)
+      answers.forEach(function(ansIndex, qIndex) {
+        if (ansIndex !== null) {
+          stats.questionStats[qIndex].totalTime += questionTimes[qIndex] || 0;
+          stats.questionStats[qIndex].count++;
+          stats.questionStats[qIndex].avgTime = Math.floor(stats.questionStats[qIndex].totalTime / stats.questionStats[qIndex].count);
+          stats.questionStats[qIndex].optionDistribution[ansIndex]++;
+        }
+      });
+
+      localStorage.setItem('ai_test_stats', JSON.stringify(stats));
+      totalTests = stats.totalTests;
+      document.getElementById('totalTests').textContent = totalTests;
+    }
+
+    function retest() {
+      currentQuestion = 0;
+      answers = [];
+      questionTimes = [];
+      resultScreen.classList.remove('active');
+      welcomeScreen.classList.add('active');
+    }
+
+    // ============ 分享 ============
+    function showShareModal() {
+      shareModal.classList.add('show');
+    }
+
+    function closeShareModal() {
+      shareModal.classList.remove('show');
+    }
+
+    function copyLink() {
+      var url = shareLink.textContent;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(function() {
+          showToast('链接已复制！');
+          closeShareModal();
+        });
+      } else {
+        var input = document.createElement('input');
+        input.value = url;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+        showToast('链接已复制！');
+        closeShareModal();
+      }
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(function() { toast.classList.remove('show'); }, 2000);
+    }
+
+    // ============ URL参数 ============
+    window.onload = function() {
+      var params = new URLSearchParams(window.location.search);
+      if (params.has('r')) {
+        var type = params.get('r');
+        if (resultTypes[type]) {
+          // Show result directly
+          privacyBanner.style.display = 'none';
+          welcomeScreen.classList.remove('active');
+          resultScreen.classList.add('active');
+
+          var result = resultTypes[type];
+          document.getElementById('resultIcon').textContent = result.icon;
+          document.getElementById('resultName').textContent = result.name;
+          document.getElementById('resultTime').textContent = '?';
+          document.getElementById('resultScore').textContent = '?';
+
+          var tagsHtml = '';
+          result.tags.forEach(function(tag) {
+            tagsHtml += '<span class="result-tag">' + tag + '</span>';
+          });
+          document.getElementById('resultTags').innerHTML = tagsHtml;
+          document.getElementById('resultDesc').textContent = result.desc;
+
+          var baseUrl = window.location.origin + window.location.pathname;
+          shareLink.textContent = baseUrl + '?r=' + type;
+        }
+      }
+    };
+
+    init();
+  </script>
+</body>
+</html>
